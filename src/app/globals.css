@@ -582,15 +582,9 @@ html.disable-transitions *::after {
 
 .contribution-weeks {
   display: grid;
-  grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
-  width: 100%;
-}
-
-@media (min-width: 1024px) {
-  .contribution-weeks {
-    grid-template-columns: repeat(var(--weeks), 7px);
-    width: max-content;
-  }
+  grid-template-columns: repeat(var(--weeks), 7px);
+  width: max-content;
+  max-width: 100%;
 }
 
 /* Scrollbar hide utility */

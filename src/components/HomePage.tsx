@@ -21,10 +21,14 @@ const ExperienceTab = dynamic(() => import('@/components/ExperienceTab'), { load
 const EducationTab = dynamic(() => import('@/components/EducationTab'), { loading: tabFallback })
 const BlogsTab = dynamic(() => import('@/components/BlogsTab'), { loading: tabFallback })
 const MEPTab = dynamic(() => import('@/components/MEPTab'), { loading: tabFallback })
+const HobbyTab = dynamic(() => import('@/components/HobbyTab'), { loading: tabFallback })
+const BooksTab = dynamic(() => import('@/components/BooksTab'), { loading: tabFallback })
 
 const tabs = [
   { id: 'saas', label: 'SaaS' },
-  { id: 'projects', label: 'Projects' },
+  { id: 'projects', label: 'Quant Projects' },
+  { id: 'hobby', label: 'Projects' },
+  { id: 'books', label: 'Books' },
   { id: 'experience', label: 'Experience' },
   { id: 'mep', label: 'MEP' },
   { id: 'education', label: 'Education' },
@@ -110,8 +114,29 @@ export default function HomePage({ posts, commits, pullRequests }: HomePageProps
   const leftSidebarRef = useRef<HTMLDivElement>(null)
   const centerAboveTabsRef = useRef<HTMLDivElement>(null)
   const tabNavRef = useRef<HTMLDivElement>(null)
+  const tabStripRef = useRef<HTMLDivElement>(null)
+  const contributionScrollRef = useRef<HTMLAnchorElement>(null)
   const projectsScrollRef = useRef<HTMLDivElement>(null)
   const [projectsScrollHeight, setProjectsScrollHeight] = useState<number | null>(null)
+  const [canShiftLeft, setCanShiftLeft] = useState(false)
+  const [canShiftRight, setCanShiftRight] = useState(false)
+
+  const updateTabShift = () => {
+    const strip = tabStripRef.current
+    if (!strip) return
+    setCanShiftLeft(strip.scrollLeft > 1)
+    setCanShiftRight(strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 1)
+  }
+
+  const shiftTabs = (direction: -1 | 1) => {
+    tabStripRef.current?.scrollBy({ left: direction * 160, behavior: 'smooth' })
+  }
+
+  const centerContribution = () => {
+    const el = contributionScrollRef.current
+    if (!el) return
+    el.scrollLeft = Math.max(0, (el.scrollWidth - el.clientWidth) / 2)
+  }
 
   useEffect(() => {
     const updateProjectsScrollHeight = () => {
@@ -133,15 +158,21 @@ export default function HomePage({ posts, commits, pullRequests }: HomePageProps
     updateProjectsScrollHeight()
 
     const resizeObserver = new ResizeObserver(updateProjectsScrollHeight)
-    ;[leftSidebarRef, centerAboveTabsRef, tabNavRef].forEach((ref) => {
+    ;[leftSidebarRef, centerAboveTabsRef, tabNavRef, tabStripRef].forEach((ref) => {
       if (ref.current) resizeObserver.observe(ref.current)
     })
 
     window.addEventListener('resize', updateProjectsScrollHeight)
+    updateTabShift()
+    window.addEventListener('resize', updateTabShift)
+    centerContribution()
+    window.addEventListener('resize', centerContribution)
 
     return () => {
       resizeObserver.disconnect()
       window.removeEventListener('resize', updateProjectsScrollHeight)
+      window.removeEventListener('resize', updateTabShift)
+      window.removeEventListener('resize', centerContribution)
     }
   }, [commits.length, pullRequests.length, currentContributionCount, selectedYear, activeTab])
 
@@ -163,6 +194,10 @@ export default function HomePage({ posts, commits, pullRequests }: HomePageProps
             maxHeight={projectsScrollHeight}
           />
         )
+      case 'hobby':
+        return <HobbyTab />
+      case 'books':
+        return <BooksTab />
       case 'experience':
         return <ExperienceTab />
       case 'education':
@@ -400,35 +435,32 @@ export default function HomePage({ posts, commits, pullRequests }: HomePageProps
           </div>
 
           {/* GitHub Contributions */}
-          <section className="mb-4 flex-shrink-0">
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-3 gap-2">
-              <div className="flex flex-col sm:flex-row sm:items-baseline gap-2 sm:gap-3">
-                <h3 className="text-sm font-medium">GitHub Contributions</h3>
-                <span className="text-xs text-zinc-600 dark:text-zinc-400">
-                  {currentContributionCount} total in {selectedYear}
-                </span>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {contributionYears.map((year) => (
-                  <button
-                    key={year}
-                    onClick={() => setSelectedYear(year)}
-                    className={`px-3 py-1 text-xs rounded ${
-                      selectedYear === year
-                        ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 font-medium'
-                        : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-700'
-                    }`}
-                  >
-                    {year}
-                  </button>
-                ))}
-              </div>
+          <section className="mb-4 flex w-full flex-shrink-0 flex-col items-start">
+            <h3 className="text-left text-sm font-medium">GitHub Contributions</h3>
+            <span className="mt-1 text-left text-xs text-zinc-600 dark:text-zinc-400">
+              {currentContributionCount} total in {selectedYear}
+            </span>
+            <div className="mt-2 flex flex-wrap justify-start gap-2">
+              {contributionYears.map((year) => (
+                <button
+                  key={year}
+                  onClick={() => setSelectedYear(year)}
+                  className={`px-3 py-1 text-xs rounded ${
+                    selectedYear === year
+                      ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 font-medium'
+                      : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-700'
+                  }`}
+                >
+                  {year}
+                </button>
+              ))}
             </div>
             <a
+              ref={contributionScrollRef}
               href={getContributionLink(selectedYear)}
               target="_blank"
               rel="noopener noreferrer"
-              className="block w-full max-w-3xl mx-auto"
+              className="mt-3 flex w-full justify-center overflow-x-auto"
             >
               <GitHubContributionGraph year={selectedYear} />
             </a>
@@ -438,13 +470,29 @@ export default function HomePage({ posts, commits, pullRequests }: HomePageProps
           {/* Tabs Section */}
           <div className="tab-scroll-container flex-1">
            <div ref={tabNavRef} className="animate-fade-in animate-delay-200 sticky top-0 bg-white dark:bg-zinc-900 z-10">
-             <div className="flex w-full flex-wrap items-center gap-x-1 gap-y-1 mb-1">
+             <div className="mb-1 flex w-full items-center gap-1">
+               <button
+                 type="button"
+                 aria-label="Show earlier sections"
+                 onClick={() => shiftTabs(-1)}
+                 disabled={!canShiftLeft}
+                 className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 disabled:pointer-events-none disabled:opacity-30 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+               >
+                 <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                 </svg>
+               </button>
+               <div
+                 ref={tabStripRef}
+                 onScroll={updateTabShift}
+                 className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto scrollbar-hide"
+               >
                {tabs.map((tab) => (
                  <button
                    key={tab.id}
                    onClick={() => showTab(tab.id)}
                    type="button"
-                  className={`tab-button inline-flex items-center justify-center rounded-md px-2.5 py-1.5 text-xs whitespace-nowrap ${
+                  className={`tab-button inline-flex shrink-0 items-center justify-center rounded-md px-2.5 py-1.5 text-xs whitespace-nowrap ${
                     activeTab === tab.id
                       ? 'text-zinc-900 dark:text-zinc-100 font-medium lg:bg-zinc-50 lg:dark:bg-zinc-800/30'
                       : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 lg:dark:hover:bg-zinc-800/20'
@@ -453,6 +501,18 @@ export default function HomePage({ posts, commits, pullRequests }: HomePageProps
                    {tab.label}
                  </button>
                ))}
+               </div>
+               <button
+                 type="button"
+                 aria-label="Show later sections"
+                 onClick={() => shiftTabs(1)}
+                 disabled={!canShiftRight}
+                 className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 disabled:pointer-events-none disabled:opacity-30 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+               >
+                 <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                 </svg>
+               </button>
               </div>
               {/* Demarcating Line - Just below tab items with small gap */}
               <div className="border-b border-zinc-200 dark:border-zinc-700 mb-4"></div>
