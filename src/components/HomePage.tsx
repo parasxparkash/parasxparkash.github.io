@@ -55,6 +55,12 @@ interface HomePageProps {
 }
 const resourceLinks = [
   {
+    label: 'Oak Shelf',
+    href: 'https://oakshelf.parasparkash.workers.dev/',
+    title: 'Oak Shelf',
+    cta: 'Books'
+  },
+  {
     label: 'Maths Notes',
     href: 'https://eigenotes.vercel.app',
     title: 'Eigenotes',
