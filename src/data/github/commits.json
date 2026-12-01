@@ -1,5 +1,12 @@
 [
   {
+    "sha": "7053ab6",
+    "message": "Set the TypeScript target to ES2017 so Set iteration type-checks.",
+    "date": "2026-11-30T10:46:16Z",
+    "url": "https://github.com/parasxparkash/parasxparkash.github.io/commit/7053ab6b5be7f1363db5e07fbf781d8e830dbfb3",
+    "author": "parasxparkash"
+  },
+  {
     "sha": "8304d50",
     "message": "Add Projects and Books tabs, with homepage previews and the books currently being read.",
     "date": "2026-11-30T08:16:27Z",
@@ -25,13 +32,6 @@
     "message": "Bake homepage data at build time so the site ships less and renders math without MathJax.",
     "date": "2026-11-25T19:28:34Z",
     "url": "https://github.com/parasxparkash/parasxparkash.github.io/commit/5a9f67d7bf4d8857b9b0d07aa0b06a4d910b55d5",
-    "author": "parasxparkash"
-  },
-  {
-    "sha": "515ce6d",
-    "message": "Replace QuantPype with QuantBuilt as the current building project.",
-    "date": "2026-11-12T21:05:20Z",
-    "url": "https://github.com/parasxparkash/parasxparkash.github.io/commit/515ce6d4f623a50988a706091756b0a4689ae564",
     "author": "parasxparkash"
   }
 ]
