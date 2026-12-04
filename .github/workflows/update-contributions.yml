@@ -10,6 +10,7 @@ on:
       - 'src/**'
       - 'content/posts/**'
       - 'public/external-posts.json'
+      - 'scripts/**'
   workflow_dispatch: # Allow manual trigger
 
 jobs:
@@ -31,7 +32,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
       
-      - name: Fetch GitHub contributions, commits and pull requests
+      - name: Fetch GitHub and Paralinum data
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/fetch-github-contributions.js
@@ -47,5 +48,5 @@ jobs:
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
           git add src/data/github/
-          git commit -m "Update GitHub data (contributions, commits & pull requests)"
+          git commit -m "Update portfolio data"
           git push

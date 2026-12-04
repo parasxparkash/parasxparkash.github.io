@@ -3,13 +3,15 @@
 import { useEffect, useState } from 'react'
 import { BlogPostSummary } from '@/lib/post-types'
 import { getPostHref, isExternalPost } from '@/lib/post-utils'
+import type paralinumStatsData from '@/data/github/paralinum-stats.json'
 
 interface RecentPostsSidebarProps {
   posts: BlogPostSummary[]
   topPosts?: BlogPostSummary[]
+  paralinumStats: typeof paralinumStatsData
 }
 
-export default function RecentPostsSidebar({ posts, topPosts = [] }: RecentPostsSidebarProps) {
+export default function RecentPostsSidebar({ posts, topPosts = [], paralinumStats }: RecentPostsSidebarProps) {
   const [currentDateTime, setCurrentDateTime] = useState(
     new Date().toLocaleString('en-IN', {
       dateStyle: 'medium',
@@ -70,7 +72,7 @@ export default function RecentPostsSidebar({ posts, topPosts = [] }: RecentPosts
         </div>
       )}
 
-      <div className={`flex-1 flex flex-col ${topPosts.length > 0 ? 'mt-6 pt-6 border-t border-zinc-200 dark:border-zinc-700' : ''}`}>
+      <div className={`flex flex-col ${topPosts.length > 0 ? 'mt-6 pt-6 border-t border-zinc-200 dark:border-zinc-700' : ''}`}>
         <div className="flex items-center justify-end mb-4">
           <h3 className="text-sm font-medium text-zinc-900 dark:text-zinc-100">Recent Posts</h3>
         </div>
@@ -82,7 +84,7 @@ export default function RecentPostsSidebar({ posts, topPosts = [] }: RecentPosts
       </div>
 
       {/* Bottom action */}
-      <div className="mt-auto pt-4 border-t border-zinc-200 dark:border-zinc-700">
+      <div className="pt-4 border-t border-zinc-200 dark:border-zinc-700">
         <div className="flex justify-end">
           <a
             href="/posts"
@@ -103,6 +105,9 @@ export default function RecentPostsSidebar({ posts, topPosts = [] }: RecentPosts
             <div className="text-right">
               <div className="mb-1">parasparkash@quantedx.com</div>
               <div>Design with nicotine and chai</div>
+              <div className="mt-1">
+                Words learned: {paralinumStats.languages.map((language) => `${language.name}: ${language.n}`).join(' · ')}
+              </div>
               <div className="mt-1 text-xs">Updated at: IST {currentDateTime}</div>
             </div>
           </div>

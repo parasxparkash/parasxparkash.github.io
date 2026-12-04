@@ -15,6 +15,7 @@ const path = require('path');
 const GITHUB_USERNAME = 'parasxparkash';
 const GITHUB_REPO = 'parasxparkash.github.io';
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
+const PARALINUM_STATS_URL = 'https://paralinum.parasparkash.workers.dev/api/stats/3GY5JQN7';
 
 if (!GITHUB_TOKEN) {
   console.error('Error: GITHUB_TOKEN environment variable is not set');
@@ -68,6 +69,29 @@ async function fetchContributions(username, year) {
   }
 
   return data.data.user.contributionsCollection.contributionCalendar;
+}
+
+async function fetchParalinumStats() {
+  const response = await fetch(PARALINUM_STATS_URL);
+  if (!response.ok) {
+    throw new Error(`Paralinum stats API error: ${response.status} ${response.statusText}`);
+  }
+
+  const stats = await response.json();
+  if (
+    stats.id !== '3GY5JQN7' ||
+    !Array.isArray(stats.languages) ||
+    !stats.languages.every((language) =>
+      typeof language.code === 'string' &&
+      typeof language.name === 'string' &&
+      Number.isInteger(language.n) &&
+      language.n >= 0
+    )
+  ) {
+    throw new Error('Paralinum stats API returned an invalid response');
+  }
+
+  return stats;
 }
 
 function compactCalendar(calendar) {
@@ -194,6 +218,20 @@ async function savePullRequests() {
   }
 }
 
+async function saveParalinumStats() {
+  console.log('Fetching Paralinum word-learning stats...');
+
+  try {
+    const stats = await fetchParalinumStats();
+    const filePath = path.join(dataDir(), 'paralinum-stats.json');
+    fs.writeFileSync(filePath, JSON.stringify(stats, null, 2));
+    console.log(`✓ Saved stats for ${stats.languages.length} languages`);
+  } catch (error) {
+    console.error('✗ Error fetching Paralinum stats:', error.message);
+    throw error;
+  }
+}
+
 async function main() {
   const currentYear = new Date().getFullYear();
   const years = [2023, 2024, 2025, 2026]; // Add more years as needed
@@ -214,6 +252,9 @@ async function main() {
 
   // Fetch recent pull requests
   await savePullRequests();
+
+  // Fetch Paralinum word-learning stats
+  await saveParalinumStats();
 
   console.log('\n✓ All data fetched successfully!');
 }

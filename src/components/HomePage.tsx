@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import dynamic from 'next/dynamic'
 import { BlogPostSummary } from '@/lib/post-types'
+import type paralinumStats from '@/data/github/paralinum-stats.json'
 import { contributionYears, ContributionYear, getContributions } from '@/data/github/contributions'
 import RecentPostsSidebar from '@/components/RecentPostsSidebar'
 import ThemeToggle from '@/components/ThemeToggle'
@@ -56,6 +57,7 @@ interface HomePageProps {
   posts: BlogPostSummary[]
   commits: Commit[]
   pullRequests: PullRequest[]
+  paralinumStats: typeof paralinumStats
 }
 const resourceLinks = [
   {
@@ -81,6 +83,12 @@ const resourceLinks = [
     href: 'https://parasparkash.notion.site',
     title: 'CS/Architecture Notes',
     cta: 'Notion'
+  },
+  {
+    label: 'Language',
+    href: 'https://paralinum.parasparkash.workers.dev/#/',
+    title: 'Paralinum',
+    cta: 'Paralinum'
   }
 ] as const
 
@@ -88,7 +96,7 @@ function getContributionLink(year: ContributionYear) {
   return `https://github.com/parasxparkash?tab=overview&from=${year}-01-01&to=${year}-12-31`
 }
 
-export default function HomePage({ posts, commits, pullRequests }: HomePageProps) {
+export default function HomePage({ posts, commits, pullRequests, paralinumStats }: HomePageProps) {
   const [activeTab, setActiveTab] = useState('saas')
   const currentYear = new Date().getFullYear()
   const initialYear = contributionYears.includes(currentYear as ContributionYear)
@@ -537,7 +545,7 @@ export default function HomePage({ posts, commits, pullRequests }: HomePageProps
 
         {/* Right Sidebar - Hidden on tablet (md), visible on desktop (lg+) */}
         <div className="hidden lg:flex lg:flex-col lg:self-stretch w-72 lg:flex-shrink-0">
-          <RecentPostsSidebar posts={posts} topPosts={topPosts} />
+          <RecentPostsSidebar posts={posts} topPosts={topPosts} paralinumStats={paralinumStats} />
         </div>
       </div>
     </main>

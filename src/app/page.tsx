@@ -2,6 +2,7 @@
 import { getPostSummaries } from '@/lib/posts'
 import commits from '@/data/github/commits.json'
 import pullRequests from '@/data/github/pull-requests.json'
+import paralinumStats from '@/data/github/paralinum-stats.json'
 
 export default function Page() {
   return (
@@ -9,6 +10,7 @@ export default function Page() {
       posts={getPostSummaries()}
       commits={commits}
       pullRequests={pullRequests}
+      paralinumStats={paralinumStats}
     />
   )
 }
