@@ -128,6 +128,19 @@ export default function HomePage({ posts, commits, pullRequests, paralinumStats 
   const [projectsScrollHeight, setProjectsScrollHeight] = useState<number | null>(null)
   const [canShiftLeft, setCanShiftLeft] = useState(false)
   const [canShiftRight, setCanShiftRight] = useState(false)
+  const [isMinimal, setIsMinimal] = useState(false)
+
+  useEffect(() => {
+    setIsMinimal(localStorage.getItem('layout') === 'minimal')
+  }, [])
+
+  const toggleMinimal = () => {
+    setIsMinimal((current) => {
+      const next = !current
+      localStorage.setItem('layout', next ? 'minimal' : 'full')
+      return next
+    })
+  }
 
   const updateTabShift = () => {
     const strip = tabStripRef.current
@@ -221,7 +234,7 @@ export default function HomePage({ posts, commits, pullRequests, paralinumStats 
 
   return (
     <main className="text-zinc-900 dark:text-zinc-100 max-w-7xl mx-auto px-4 py-10 flex flex-col bg-white dark:bg-zinc-900 min-h-screen overflow-x-hidden">
-      <div className="flex gap-12 flex-1 flex-col lg:flex-row lg:items-stretch overflow-x-hidden">
+      <div className={`flex gap-12 flex-1 flex-col lg:flex-row lg:items-stretch overflow-x-hidden${isMinimal ? ' layout-minimal' : ''}`}>
         {/* Left Sidebar */}
         <div
           ref={leftSidebarRef}
@@ -423,7 +436,20 @@ export default function HomePage({ posts, commits, pullRequests, paralinumStats 
                   </h1>
                   <div className="flex items-center gap-4">
                     <SocialLinks />
-                    <ThemeToggle />
+                    <div className="flex items-center">
+                      <button
+                        type="button"
+                        onClick={toggleMinimal}
+                        className="p-1.5 rounded-lg text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                        aria-label={isMinimal ? 'Show sidebars' : 'Minimal layout'}
+                        title={isMinimal ? 'Show sidebars' : 'Minimal layout'}
+                      >
+                        <span className="flex h-5 w-5 items-center justify-center text-lg font-medium leading-none">
+                          {isMinimal ? '+' : '−'}
+                        </span>
+                      </button>
+                      <ThemeToggle className="!p-1.5" />
+                    </div>
                   </div>
                 </div>
                 <div className="flex items-center gap-3 mb-2">

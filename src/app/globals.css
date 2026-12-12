@@ -762,3 +762,12 @@ html.disable-transitions *::after {
   background: rgba(255, 175, 189, 0.1) !important;
   color: #fff !important;
 }
+
+/* Minimal layout: sidebars stay in the row so the center column keeps its width */
+@media (min-width: 768px) {
+  .layout-minimal.flex.gap-12 > div:first-child,
+  .layout-minimal.flex.gap-12 > div:last-child {
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+}
