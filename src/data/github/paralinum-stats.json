@@ -1,6 +1,10 @@
 {
   "id": "7H9A8R9S",
   "languages": [
-    { "code": "de", "name": "Deutsch", "n": 3 }
+    {
+      "code": "de",
+      "name": "Deutsch",
+      "n": 3
+    }
   ]
 }
