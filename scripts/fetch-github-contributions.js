@@ -15,7 +15,8 @@ const path = require('path');
 const GITHUB_USERNAME = 'parasxparkash';
 const GITHUB_REPO = 'parasxparkash.github.io';
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
-const PARALINUM_STATS_URL = 'https://paralinum.parasparkash.workers.dev/api/stats/3GY5JQN7';
+const PARALINUM_STATS_URL = 'https://paralinum.parasparkash.workers.dev/api/stats/7H9A8R9S';
+const PARALINUM_STATS_ID = PARALINUM_STATS_URL.split('/').pop();
 
 if (!GITHUB_TOKEN) {
   console.error('Error: GITHUB_TOKEN environment variable is not set');
@@ -79,7 +80,7 @@ async function fetchParalinumStats() {
 
   const stats = await response.json();
   if (
-    stats.id !== '3GY5JQN7' ||
+    stats.id !== PARALINUM_STATS_ID ||
     !Array.isArray(stats.languages) ||
     !stats.languages.every((language) =>
       typeof language.code === 'string' &&
@@ -228,7 +229,7 @@ async function saveParalinumStats() {
     console.log(`✓ Saved stats for ${stats.languages.length} languages`);
   } catch (error) {
     console.error('✗ Error fetching Paralinum stats:', error.message);
-    throw error;
+    console.error('Keeping the existing paralinum-stats.json snapshot so the site can still build.');
   }
 }
 

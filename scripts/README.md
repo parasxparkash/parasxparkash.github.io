@@ -128,11 +128,12 @@ Renders contribution graph
 ## Paralinum Words-Learned Stats
 
 The GitHub Actions workflow also fetches the published Paralinum JSON endpoint at
-`https://paralinum.parasparkash.workers.dev/api/stats/3GY5JQN7` and commits the
+`https://paralinum.parasparkash.workers.dev/api/stats/7H9A8R9S` and commits the
 response to `src/data/github/paralinum-stats.json`. The portfolio renders this
 static snapshot in its sidebar; the next scheduled or manually triggered run
-refreshes it. If the endpoint returns an error or invalid JSON, the workflow
-fails rather than replacing the snapshot with invalid data.
+refreshes it. If the endpoint returns an error or invalid JSON, the script
+keeps the last snapshot and continues, so a bad stats response does not block
+the GitHub Pages build.
 
 ## Troubleshooting
 
