@@ -92,6 +92,9 @@ const resourceLinks = [
   }
 ] as const
 
+const aboutMe =
+  'Proficient in developing and implementing profitable High-Frequency Trading (HFT) and Medium-Frequency Trading (MFT) strategies, as well as portfolio construction, while incorporating ML/AI techniques for high accuracy. Proven ability to leverage advanced statistical methods, low-latency systems, and performance optimization for alpha generation and risk management.'
+
 function getContributionLink(year: ContributionYear) {
   return `https://github.com/parasxparkash?tab=overview&from=${year}-01-01&to=${year}-12-31`
 }
@@ -129,9 +132,23 @@ export default function HomePage({ posts, commits, pullRequests, paralinumStats 
   const [canShiftLeft, setCanShiftLeft] = useState(false)
   const [canShiftRight, setCanShiftRight] = useState(false)
   const [isMinimal, setIsMinimal] = useState(false)
+  const [updatedAt, setUpdatedAt] = useState('')
 
   useEffect(() => {
     setIsMinimal(localStorage.getItem('layout') === 'minimal')
+  }, [])
+
+  useEffect(() => {
+    const formatUpdatedAt = () =>
+      new Date().toLocaleString('en-IN', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+        timeZone: 'Asia/Kolkata',
+      })
+
+    setUpdatedAt(formatUpdatedAt())
+    const intervalId = window.setInterval(() => setUpdatedAt(formatUpdatedAt()), 60000)
+    return () => window.clearInterval(intervalId)
   }, [])
 
   const toggleMinimal = () => {
@@ -161,7 +178,7 @@ export default function HomePage({ posts, commits, pullRequests, paralinumStats 
 
   useEffect(() => {
     const updateProjectsScrollHeight = () => {
-      if (window.innerWidth < 1024) {
+      if (window.innerWidth < 1024 || isMinimal) {
         setProjectsScrollHeight(null)
         return
       }
@@ -195,7 +212,7 @@ export default function HomePage({ posts, commits, pullRequests, paralinumStats 
       window.removeEventListener('resize', updateTabShift)
       window.removeEventListener('resize', centerContribution)
     }
-  }, [commits.length, pullRequests.length, currentContributionCount, selectedYear, activeTab])
+  }, [commits.length, pullRequests.length, currentContributionCount, selectedYear, activeTab, isMinimal])
 
   const showTab = (tabName: string) => {
     setActiveTab(tabName)
@@ -212,7 +229,8 @@ export default function HomePage({ posts, commits, pullRequests, paralinumStats 
         return (
           <ProjectsTab
             scrollRef={projectsScrollRef}
-            maxHeight={projectsScrollHeight}
+            maxHeight={isMinimal ? null : projectsScrollHeight}
+            minVisible={isMinimal ? 5 : undefined}
           />
         )
       case 'hobby':
@@ -233,8 +251,8 @@ export default function HomePage({ posts, commits, pullRequests, paralinumStats 
   }
 
   return (
-    <main className="text-zinc-900 dark:text-zinc-100 max-w-7xl mx-auto px-4 py-10 flex flex-col bg-white dark:bg-zinc-900 min-h-screen overflow-x-hidden">
-      <div className={`flex gap-12 flex-1 flex-col lg:flex-row lg:items-stretch overflow-x-hidden${isMinimal ? ' layout-minimal' : ''}`}>
+    <main className={`text-zinc-900 dark:text-zinc-100 max-w-7xl mx-auto px-4 py-10 flex flex-col bg-white dark:bg-zinc-900 min-h-screen overflow-x-hidden ${isMinimal ? 'layout-minimal' : ''}`}>
+      <div className="flex gap-12 flex-1 min-h-0 flex-col lg:flex-row lg:items-stretch overflow-x-hidden">
         {/* Left Sidebar */}
         <div
           ref={leftSidebarRef}
@@ -329,7 +347,7 @@ export default function HomePage({ posts, commits, pullRequests, paralinumStats 
           {/* About Me Section - Desktop only */}
           <h3 className="text-sm font-medium mb-2 text-zinc-900 dark:text-zinc-100 hidden lg:block">About Me</h3>
           <p className="text-xs text-zinc-600 dark:text-zinc-400 mb-2 text-justify hidden lg:block">
-            Proficient in developing and implementing profitable High-Frequency Trading (HFT) and Medium-Frequency Trading (MFT) strategies, as well as portfolio construction, while incorporating ML/AI techniques for high accuracy. Proven ability to leverage advanced statistical methods, low-latency systems, and performance optimization for alpha generation and risk management.
+            {aboutMe}
           </p>
 
           {/* About Me Link - Desktop */}
@@ -468,6 +486,13 @@ export default function HomePage({ posts, commits, pullRequests, paralinumStats 
             </section>
           </div>
 
+          {isMinimal && (
+            <section className="mb-4">
+              <h3 className="mb-1 text-sm font-medium text-zinc-900 dark:text-zinc-100">About Me</h3>
+              <p className="text-xs text-zinc-600 dark:text-zinc-400 text-justify">{aboutMe}</p>
+            </section>
+          )}
+
           {/* GitHub Contributions */}
           <section className="mb-4 flex w-full flex-shrink-0 flex-col items-start">
             <h3 className="text-left text-sm font-medium">GitHub Contributions</h3>
@@ -494,7 +519,7 @@ export default function HomePage({ posts, commits, pullRequests, paralinumStats 
               href={getContributionLink(selectedYear)}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-3 flex w-full justify-center overflow-x-auto"
+              className="mt-5 flex w-full justify-center overflow-x-auto"
             >
               <GitHubContributionGraph year={selectedYear} />
             </a>
@@ -567,6 +592,17 @@ export default function HomePage({ posts, commits, pullRequests, paralinumStats 
               <ActivityList title="Recent Pull Requests" items={pullRequestItems} dotClassName="bg-purple-500" />
             )}
           </div>
+
+          {isMinimal && (
+            <footer className="mt-6 border-t border-zinc-200 pt-4 text-right text-xs text-zinc-400 dark:border-zinc-700 dark:text-zinc-500">
+              <div>parasparkash@quantedx.com</div>
+              <div>Design with nicotine and chai</div>
+              <div>
+                Words learned: {paralinumStats.languages.map((language) => `${language.name}: ${language.n}`).join(' · ')}
+              </div>
+              <div>Updated at: IST {updatedAt}</div>
+            </footer>
+          )}
         </div>
 
         {/* Right Sidebar - Hidden on tablet (md), visible on desktop (lg+) */}

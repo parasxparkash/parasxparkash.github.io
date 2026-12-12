@@ -763,11 +763,15 @@ html.disable-transitions *::after {
   color: #fff !important;
 }
 
-/* Minimal layout: sidebars stay in the row so the center column keeps its width */
+/* Minimal layout: sidebars keep their width, and their height does not stretch the page */
 @media (min-width: 768px) {
-  .layout-minimal.flex.gap-12 > div:first-child,
-  .layout-minimal.flex.gap-12 > div:last-child {
+  main.layout-minimal .flex.gap-12 > div:first-child,
+  main.layout-minimal .flex.gap-12 > div:last-child {
     visibility: hidden !important;
     pointer-events: none !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    margin: 0 !important;
   }
 }

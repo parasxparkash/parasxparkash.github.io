@@ -1,18 +1,45 @@
-import { Ref } from 'react'
+import { Ref, useLayoutEffect, useState } from 'react'
 import { quantifiedTraderProjects } from '@/data/quantified-trader-projects'
 
 interface ProjectsTabProps {
   scrollRef?: Ref<HTMLDivElement>
   maxHeight?: number | null
+  minVisible?: number
 }
 
-export default function ProjectsTab({ scrollRef, maxHeight }: ProjectsTabProps) {
+export default function ProjectsTab({ scrollRef, maxHeight, minVisible }: ProjectsTabProps) {
+  const [visibleHeight, setVisibleHeight] = useState<number | null>(null)
+
+  useLayoutEffect(() => {
+    const node = typeof scrollRef === 'object' && scrollRef ? scrollRef.current : null
+    if (!minVisible || !node) {
+      setVisibleHeight(null)
+      return
+    }
+
+    const measure = () => {
+      const items = Array.from(node.querySelectorAll('li')).slice(0, minVisible)
+      if (!items.length) return
+      const first = items[0].getBoundingClientRect()
+      const last = items[items.length - 1].getBoundingClientRect()
+      const next = Math.ceil(last.bottom - first.top + 8)
+      setVisibleHeight((current) => (current !== null && Math.abs(current - next) < 2 ? current : next))
+    }
+
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [minVisible, scrollRef])
+
+  const height = minVisible ? visibleHeight : maxHeight
+
   return (
     <section className="mb-12">
       <div
         ref={scrollRef}
         className="projects-tab-scroll overflow-y-auto pr-1"
-        style={maxHeight ? { maxHeight } : undefined}
+        style={height ? { maxHeight: height } : undefined}
       >
         <ul className="space-y-8">
           {quantifiedTraderProjects.map((project, index) => (
