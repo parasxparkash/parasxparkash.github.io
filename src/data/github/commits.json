@@ -1,5 +1,12 @@
 [
   {
+    "sha": "bf0b6f9",
+    "message": "Update portfolio data",
+    "date": "2026-12-12T18:24:01Z",
+    "url": "https://github.com/parasxparkash/parasxparkash.github.io/commit/bf0b6f9fa39fd9fca5feb215ce02162e99354798",
+    "author": "github-actions[bot]"
+  },
+  {
     "sha": "873b90c",
     "message": "Show About Me, the footer, and five Quant Projects in the minimal layout.",
     "date": "2026-12-12T18:13:29Z",
@@ -25,13 +32,6 @@
     "message": "Point the site at the new Paralinum stats address so deploys succeed.",
     "date": "2026-12-12T17:13:37Z",
     "url": "https://github.com/parasxparkash/parasxparkash.github.io/commit/00b186edbb82fb0f4cb384934d54dc756ad2d2d6",
-    "author": "parasxparkash"
-  },
-  {
-    "sha": "b14f195",
-    "message": "Remove Spotify widget and refresh site data",
-    "date": "2026-12-04T16:57:41Z",
-    "url": "https://github.com/parasxparkash/parasxparkash.github.io/commit/b14f1956264d6e915a343667587034f28b76ba7c",
     "author": "parasxparkash"
   }
 ]
