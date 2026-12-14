@@ -1,5 +1,12 @@
 [
   {
+    "sha": "a56c3a5",
+    "message": "Update portfolio data",
+    "date": "2026-12-13T13:00:20Z",
+    "url": "https://github.com/parasxparkash/parasxparkash.github.io/commit/a56c3a551b73f15e0c69d3c64368bb8b67577434",
+    "author": "github-actions[bot]"
+  },
+  {
     "sha": "bf0b6f9",
     "message": "Update portfolio data",
     "date": "2026-12-12T18:24:01Z",
@@ -25,13 +32,6 @@
     "message": "Add a minimal layout toggle that hides the sidebars without shifting the center column.",
     "date": "2026-12-12T17:17:35Z",
     "url": "https://github.com/parasxparkash/parasxparkash.github.io/commit/0c3ebffe2ebeb96babc48bf7cd4bcfbf99120591",
-    "author": "parasxparkash"
-  },
-  {
-    "sha": "00b186e",
-    "message": "Point the site at the new Paralinum stats address so deploys succeed.",
-    "date": "2026-12-12T17:13:37Z",
-    "url": "https://github.com/parasxparkash/parasxparkash.github.io/commit/00b186edbb82fb0f4cb384934d54dc756ad2d2d6",
     "author": "parasxparkash"
   }
 ]
