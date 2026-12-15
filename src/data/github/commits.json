@@ -1,5 +1,12 @@
 [
   {
+    "sha": "0b0edef",
+    "message": "Update portfolio data",
+    "date": "2026-12-14T13:40:34Z",
+    "url": "https://github.com/parasxparkash/parasxparkash.github.io/commit/0b0edeffb99284bc7ba574f85784e61f0692f303",
+    "author": "github-actions[bot]"
+  },
+  {
     "sha": "a56c3a5",
     "message": "Update portfolio data",
     "date": "2026-12-13T13:00:20Z",
@@ -26,12 +33,5 @@
     "date": "2026-12-12T17:18:58Z",
     "url": "https://github.com/parasxparkash/parasxparkash.github.io/commit/7e8abed7cca3cdee8704d5e0c9dacbceaa25224a",
     "author": "github-actions[bot]"
-  },
-  {
-    "sha": "0c3ebff",
-    "message": "Add a minimal layout toggle that hides the sidebars without shifting the center column.",
-    "date": "2026-12-12T17:17:35Z",
-    "url": "https://github.com/parasxparkash/parasxparkash.github.io/commit/0c3ebffe2ebeb96babc48bf7cd4bcfbf99120591",
-    "author": "parasxparkash"
   }
 ]
