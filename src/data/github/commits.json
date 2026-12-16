@@ -1,20 +1,20 @@
 [
   {
+    "sha": "a9875f8",
+    "message": "Show only the latest Actions run in the sidebar.",
+    "date": "2026-12-16T19:52:25Z",
+    "url": "https://github.com/parasxparkash/parasxparkash.github.io/commit/a9875f873f8af2e637a01575538eac5e67634acd",
+    "author": "parasxparkash",
+    "repo": "parasxparkash.github.io",
+    "private": false
+  },
+  {
     "sha": "c0d54e2",
     "message": "Show recent Actions in the left column and add the Analytics visitor snapshot.",
     "date": "2026-12-16T19:36:49Z",
     "url": "https://github.com/parasxparkash/parasxparkash.github.io/commit/c0d54e247ded76b79f71715f36c5b0819321785d",
     "author": "parasxparkash",
     "repo": "parasxparkash.github.io",
-    "private": false
-  },
-  {
-    "sha": "7c30429",
-    "message": "Update the words shown on the site",
-    "date": "2026-12-16T00:20:11Z",
-    "url": "https://github.com/parasxparkash/paralinum/commit/7c304293458221a091429bd5595c6fcc51336abc",
-    "author": "github-actions[bot]",
-    "repo": "paralinum",
     "private": false
   }
 ]
