@@ -5,6 +5,9 @@
  * Requirements:
  * 1. GitHub Actions provides GITHUB_TOKEN automatically
  * 2. Or set manually: Create a .env file with GITHUB_TOKEN=your_token_here
+ * 3. Private commits, pull requests, and Actions need GH_PAT: a classic personal token
+ *    with the repo scope, stored as the GH_PAT Actions secret (or in .env).
+ *    GITHUB_TOKEN can only read this repository.
  */
 
 require('dotenv').config();
@@ -15,6 +18,7 @@ const path = require('path');
 const GITHUB_USERNAME = 'parasxparkash';
 const GITHUB_REPO = 'parasxparkash.github.io';
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
+const GH_PAT = process.env.GH_PAT || '';
 const PARALINUM_STATS_URL = 'https://paralinum.parasparkash.workers.dev/api/stats/7H9A8R9S';
 const PARALINUM_STATS_ID = PARALINUM_STATS_URL.split('/').pop();
 
@@ -113,7 +117,7 @@ function dataDir() {
   return dir;
 }
 
-const BOT_COMMIT_PATTERN = /^Update GitHub data/i;
+const BOT_COMMIT_PATTERN = /^(Update GitHub data|Update portfolio data)/i;
 
 async function fetchRecentCommits(owner, repo) {
   const response = await fetch(
@@ -138,10 +142,163 @@ async function fetchRecentCommits(owner, repo) {
       message: commit.commit.message.split('\n')[0],
       date: commit.commit.author.date,
       url: commit.html_url,
-      author: commit.commit.author.name
+      author: commit.commit.author.name,
+      repo,
+      private: false
     }))
     .filter(commit => !BOT_COMMIT_PATTERN.test(commit.message))
-    .slice(0, 5);
+    .slice(0, 2);
+}
+
+function actionHeaders(token) {
+  const headers = {
+    'Accept': 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28',
+  };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return headers;
+}
+
+async function githubGet(url, token, allowPublicFallback = false) {
+  let response = await fetch(url, { headers: actionHeaders(token) });
+  // A repository-scoped Actions token can read this repo, but other public
+  // repositories respond 403. Public workflow runs are readable without it.
+  // Never drop the token when reading private repositories.
+  if (
+    allowPublicFallback &&
+    token &&
+    (response.status === 401 || response.status === 403 || response.status === 404)
+  ) {
+    response = await fetch(url, { headers: actionHeaders() });
+  }
+  return response;
+}
+
+async function listReposForActions() {
+  const repos = [];
+
+  for (let page = 1; page <= 5; page++) {
+    const url = GH_PAT
+      ? `https://api.github.com/user/repos?visibility=all&affiliation=owner&sort=pushed&per_page=100&page=${page}`
+      : `https://api.github.com/users/${GITHUB_USERNAME}/repos?type=owner&sort=pushed&per_page=100&page=${page}`;
+    const response = await githubGet(url, GH_PAT, !GH_PAT);
+
+    if (!response.ok) {
+      throw new Error(`GitHub API error: ${response.status} ${response.statusText}`);
+    }
+
+    const pageRepos = await response.json();
+    if (!Array.isArray(pageRepos) || pageRepos.length === 0) break;
+    repos.push(...pageRepos);
+    if (pageRepos.length < 100) break;
+  }
+
+  return repos.filter((repo) => !repo.archived);
+}
+
+async function mapPool(items, limit, fn) {
+  const results = new Array(items.length);
+  let index = 0;
+
+  async function worker() {
+    while (index < items.length) {
+      const current = index++;
+      results[current] = await fn(items[current]);
+    }
+  }
+
+  const workers = Array.from({ length: Math.min(limit, items.length) }, () => worker());
+  await Promise.all(workers);
+  return results;
+}
+
+async function fetchCommitsAcrossRepos(repos) {
+  const batches = await mapPool(repos, 8, async (repo) => {
+    const response = await githubGet(
+      `https://api.github.com/repos/${repo.full_name}/commits?per_page=5`,
+      GH_PAT,
+      !repo.private
+    );
+    if (!response.ok) return [];
+
+    const commits = await response.json();
+    if (!Array.isArray(commits)) return [];
+
+    return commits.map((commit) => ({
+      sha: commit.sha.substring(0, 7),
+      message: commit.commit.message.split('\n')[0],
+      date: commit.commit.author.date,
+      url: commit.html_url,
+      author: commit.commit.author?.name || commit.author?.login || 'unknown',
+      repo: repo.name,
+      private: Boolean(repo.private),
+    }));
+  });
+
+  return batches
+    .flat()
+    .filter((commit) => commit.date && !BOT_COMMIT_PATTERN.test(commit.message))
+    .sort((a, b) => new Date(b.date) - new Date(a.date))
+    .slice(0, 2);
+}
+
+async function fetchPullsAcrossRepos(repos) {
+  const batches = await mapPool(repos, 8, async (repo) => {
+    const response = await githubGet(
+      `https://api.github.com/repos/${repo.full_name}/pulls?state=all&per_page=2&sort=updated&direction=desc`,
+      GH_PAT,
+      !repo.private
+    );
+    if (!response.ok) return [];
+
+    const pulls = await response.json();
+    if (!Array.isArray(pulls)) return [];
+
+    return pulls.map((pr) => ({
+      number: pr.number,
+      title: pr.title,
+      state: pr.state,
+      date: pr.updated_at,
+      url: pr.html_url,
+      author: pr.user?.login || 'unknown',
+      repo: repo.name,
+      private: Boolean(repo.private),
+    }));
+  });
+
+  return batches
+    .flat()
+    .filter((pr) => pr.date)
+    .sort((a, b) => new Date(b.date) - new Date(a.date))
+    .slice(0, 2);
+}
+
+async function fetchRecentWorkflowRuns(repos) {
+  const runsByRepo = await mapPool(repos, 8, async (repo) => {
+    const response = await githubGet(
+      `https://api.github.com/repos/${repo.full_name}/actions/runs?per_page=5`,
+      GH_PAT,
+      !repo.private
+    );
+    if (!response.ok) return [];
+
+    const data = await response.json();
+    return (data.workflow_runs || []).map((run) => ({
+      id: run.id,
+      name: run.name || 'Workflow',
+      repo: repo.name,
+      private: Boolean(repo.private),
+      status: run.status,
+      conclusion: run.conclusion,
+      date: run.updated_at || run.created_at,
+      url: run.html_url,
+    }));
+  });
+
+  return runsByRepo
+    .flat()
+    .sort((a, b) => new Date(b.date) - new Date(a.date))
+    .slice(0, 3);
 }
 
 async function fetchRecentPullRequests(owner, repo) {
@@ -167,7 +324,9 @@ async function fetchRecentPullRequests(owner, repo) {
     state: pr.state,
     date: pr.updated_at,
     url: pr.html_url,
-    author: pr.user?.login || 'unknown'
+    author: pr.user?.login || 'unknown',
+    repo,
+    private: false
   }));
 }
 
@@ -187,34 +346,33 @@ async function saveContributions(year) {
   }
 }
 
-async function saveCommits() {
-  console.log(`Fetching recent commits...`);
-  
-  try {
-    const commits = await fetchRecentCommits(GITHUB_USERNAME, GITHUB_REPO);
-    const filePath = path.join(dataDir(), 'commits.json');
-    fs.writeFileSync(filePath, JSON.stringify(commits, null, 2));
-    
-    console.log(`✓ Saved ${commits.length} recent commits`);
-    return commits;
-  } catch (error) {
-    console.error(`✗ Error fetching commits:`, error.message);
-    throw error;
+async function saveRepoActivity() {
+  console.log('Fetching recent commits, pull requests, and Actions...');
+
+  if (!GH_PAT) {
+    console.log('GH_PAT is not set, so private commits, pull requests, and Actions are skipped.');
   }
-}
-
-async function savePullRequests() {
-  console.log(`Fetching recent pull requests...`);
 
   try {
-    const pullRequests = await fetchRecentPullRequests(GITHUB_USERNAME, GITHUB_REPO);
-    const filePath = path.join(dataDir(), 'pull-requests.json');
-    fs.writeFileSync(filePath, JSON.stringify(pullRequests, null, 2));
+    const repos = await listReposForActions();
+    const privateCount = repos.filter((repo) => repo.private).length;
+    console.log(`Checking ${repos.length} owned repositories (${privateCount} private)`);
 
-    console.log(`✓ Saved ${pullRequests.length} recent pull requests`);
-    return pullRequests;
+    const commits = GH_PAT
+      ? await fetchCommitsAcrossRepos(repos)
+      : await fetchRecentCommits(GITHUB_USERNAME, GITHUB_REPO);
+    const pullRequests = GH_PAT
+      ? await fetchPullsAcrossRepos(repos)
+      : await fetchRecentPullRequests(GITHUB_USERNAME, GITHUB_REPO);
+    const runs = await fetchRecentWorkflowRuns(repos);
+
+    fs.writeFileSync(path.join(dataDir(), 'commits.json'), JSON.stringify(commits, null, 2));
+    fs.writeFileSync(path.join(dataDir(), 'pull-requests.json'), JSON.stringify(pullRequests, null, 2));
+    fs.writeFileSync(path.join(dataDir(), 'actions.json'), JSON.stringify(runs, null, 2));
+
+    console.log(`✓ Saved ${commits.length} commits, ${pullRequests.length} pull requests, ${runs.length} Actions runs`);
   } catch (error) {
-    console.error(`✗ Error fetching pull requests:`, error.message);
+    console.error('✗ Error fetching repository activity:', error.message);
     throw error;
   }
 }
@@ -248,11 +406,8 @@ async function main() {
     }
   }
 
-  // Fetch recent commits
-  await saveCommits();
-
-  // Fetch recent pull requests
-  await savePullRequests();
+  // Commits, pull requests, and Actions across owned repositories, including private ones when GH_PAT is set
+  await saveRepoActivity();
 
   // Fetch Paralinum word-learning stats
   await saveParalinumStats();

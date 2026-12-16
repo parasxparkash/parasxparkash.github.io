@@ -6,9 +6,11 @@ dist/
 # Dependencies
 node_modules/
 
-# Environment variables
+# Environment variables and Google credentials
 .env
 .env.local
+*service-account*.json
+ga-credentials.json
 .env.development.local
 .env.test.local
 .env.production.local

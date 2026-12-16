@@ -135,6 +135,41 @@ refreshes it. If the endpoint returns an error or invalid JSON, the script
 keeps the last snapshot and continues, so a bad stats response does not block
 the GitHub Pages build.
 
+## Google Analytics visitor counts
+
+Daily and weekly visitors for each GA4 property are fetched the same way as the GitHub data: a script writes `src/data/analytics/visitors.json`, and GitHub Actions commits it. The homepage reads that file. Until property IDs are filled in, the Visitors section stays hidden.
+
+### One-time Google setup
+
+1. In [Google Cloud](https://console.cloud.google.com/), create or pick a project and enable the **Google Analytics Data API**.
+2. Create a service account and download its JSON key. Do not commit that file.
+3. In GA4, open **Admin → Property settings** for each site and copy the numeric **Property ID** (not the `G-` Measurement ID).
+4. On each property, open **Property access management** and add the service account email as **Viewer**.
+5. Put those IDs in `scripts/analytics-sites.json`. Add or remove entries for the sites you want. The file already lists Portfolio, QuantBuilt, QuantifiedTrader, and QuantEdX.
+6. In the GitHub repo, add a secret named `GA_SERVICE_ACCOUNT_JSON` whose value is the entire key file.
+
+### What gets stored
+
+For each site the snapshot has:
+
+- **Yesterday** — active users and sessions
+- **Last 7 days** — compared with the 7 days before that
+- **Weekly bars** — the last 8 ISO weeks (Monday start), including the current partial week
+- **Daily bars** — the last 14 days
+
+GA4 usually finishes a day 24–48 hours later, so the report ends at yesterday.
+
+### Refresh
+
+The **Update Analytics** workflow runs daily at 00:30 UTC and whenever `scripts/analytics-sites.json` changes. You can also run it from the Actions tab, or locally:
+
+```bash
+$env:GA_SERVICE_ACCOUNT_JSON = Get-Content -Raw .\ga-credentials.json
+npm run analytics
+```
+
+A failed property keeps its previous snapshot. A bad response from one site does not wipe the others.
+
 ## Troubleshooting
 
 ### No data files generated

@@ -35,6 +35,8 @@ jobs:
       - name: Fetch GitHub and Paralinum data
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Classic personal token with repo scope. Required to read Actions on private repositories.
+          GH_PAT: ${{ secrets.GH_PAT }}
         run: node scripts/fetch-github-contributions.js
       
       - name: Check for changes

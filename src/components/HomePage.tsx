@@ -10,6 +10,7 @@ import ThemeToggle from '@/components/ThemeToggle'
 import RotatingText from '@/components/RotatingText'
 import SocialLinks from '@/components/SocialLinks'
 import GitHubContributionGraph from '@/components/GitHubContributionGraph'
+import AnalyticsVisitors from '@/components/AnalyticsVisitors'
 import ActivityList, { ActivityItem } from '@/components/ActivityList'
 import IstClock from '@/components/IstClock'
 import SaaSTab from '@/components/SaaSTab'
@@ -42,6 +43,8 @@ interface Commit {
   date: string
   url: string
   author: string
+  repo?: string
+  private?: boolean
 }
 
 interface PullRequest {
@@ -51,12 +54,46 @@ interface PullRequest {
   date: string
   url: string
   author: string
+  repo?: string
+  private?: boolean
+}
+
+interface WorkflowRun {
+  id: number
+  name: string
+  repo: string
+  private?: boolean
+  status: string
+  conclusion: string | null
+  date: string
+  url: string
+}
+
+function workflowStatusLabel(run: Pick<WorkflowRun, 'status' | 'conclusion'>) {
+  if (run.status === 'in_progress') return 'running'
+  if (run.status === 'queued' || run.status === 'waiting' || run.status === 'pending' || run.status === 'requested') {
+    return 'queued'
+  }
+  if (run.conclusion === 'success') return 'success'
+  if (run.conclusion === 'failure') return 'failed'
+  if (run.conclusion === 'cancelled') return 'cancelled'
+  if (run.conclusion === 'skipped') return 'skipped'
+  if (run.conclusion === 'timed_out') return 'timed out'
+  return run.conclusion || run.status
+}
+
+function workflowDotClass(run: Pick<WorkflowRun, 'status' | 'conclusion'>) {
+  if (run.status !== 'completed') return 'bg-amber-500'
+  if (run.conclusion === 'success') return 'bg-green-500'
+  if (run.conclusion === 'failure' || run.conclusion === 'timed_out') return 'bg-red-500'
+  return 'bg-zinc-400'
 }
 
 interface HomePageProps {
   posts: BlogPostSummary[]
   commits: Commit[]
   pullRequests: PullRequest[]
+  workflowRuns: WorkflowRun[]
   paralinumStats: typeof paralinumStats
 }
 const resourceLinks = [
@@ -99,7 +136,7 @@ function getContributionLink(year: ContributionYear) {
   return `https://github.com/parasxparkash?tab=overview&from=${year}-01-01&to=${year}-12-31`
 }
 
-export default function HomePage({ posts, commits, pullRequests, paralinumStats }: HomePageProps) {
+export default function HomePage({ posts, commits, pullRequests, workflowRuns, paralinumStats }: HomePageProps) {
   const [activeTab, setActiveTab] = useState('saas')
   const currentYear = new Date().getFullYear()
   const initialYear = contributionYears.includes(currentYear as ContributionYear)
@@ -107,19 +144,30 @@ export default function HomePage({ posts, commits, pullRequests, paralinumStats 
     : contributionYears[contributionYears.length - 1]
   const [selectedYear, setSelectedYear] = useState<ContributionYear>(initialYear)
   const topPosts = posts.filter((p) => p.category !== 'MEP Engineering').slice(0, 2)
-  const commitItems: ActivityItem[] = commits.slice(0, 4).map((commit) => ({
+  const commitItems: ActivityItem[] = commits.slice(0, 2).map((commit) => ({
     id: commit.sha,
     href: commit.url,
     title: commit.message,
-    label: commit.sha,
+    label: commit.repo || commit.sha,
+    status: commit.private ? 'private' : undefined,
     date: commit.date,
   }))
   const pullRequestItems: ActivityItem[] = pullRequests.slice(0, 2).map((pr) => ({
-    id: String(pr.number),
+    id: pr.repo ? `${pr.repo}#${pr.number}` : String(pr.number),
     href: pr.url,
     title: pr.title,
-    label: `#${pr.number}`,
+    label: pr.repo ? `${pr.repo}#${pr.number}` : `#${pr.number}`,
+    status: pr.private ? 'private' : undefined,
     date: pr.date,
+  }))
+  const workflowItems: ActivityItem[] = workflowRuns.slice(0, 3).map((run) => ({
+    id: String(run.id),
+    href: run.url,
+    title: run.name,
+    label: run.repo,
+    status: run.private ? `private · ${workflowStatusLabel(run)}` : workflowStatusLabel(run),
+    dotClassName: workflowDotClass(run),
+    date: run.date,
   }))
   const currentContributionCount = getContributions(selectedYear).total
   const leftSidebarRef = useRef<HTMLDivElement>(null)
@@ -212,7 +260,7 @@ export default function HomePage({ posts, commits, pullRequests, paralinumStats 
       window.removeEventListener('resize', updateTabShift)
       window.removeEventListener('resize', centerContribution)
     }
-  }, [commits.length, pullRequests.length, currentContributionCount, selectedYear, activeTab, isMinimal])
+  }, [commits.length, pullRequests.length, workflowRuns.length, currentContributionCount, selectedYear, activeTab, isMinimal])
 
   const showTab = (tabName: string) => {
     setActiveTab(tabName)
@@ -397,18 +445,23 @@ export default function HomePage({ posts, commits, pullRequests, paralinumStats 
           <p className="text-xs text-zinc-500 dark:text-zinc-400">2023 - Present</p>
         </div>
 
-        <div className="border-b border-zinc-200 dark:border-zinc-700 mb-4 hidden lg:block"></div>
+        <div className="border-b border-zinc-200 dark:border-zinc-700 mb-4 hidden md:block"></div>
 
-        {/* Recent Commits Section - Desktop only */}
+        {/* Left column from the two-column layout upward. The center copy is only for the single column. */}
+        {workflowItems.length > 0 && (
+          <div className="mb-4 hidden md:block">
+            <ActivityList title="Actions" items={workflowItems} dotClassName="bg-amber-500" />
+          </div>
+        )}
+
         {commitItems.length > 0 && (
-          <div className="mb-4 hidden lg:block">
+          <div className="mb-4 hidden md:block">
             <ActivityList title="Recent Commits" items={commitItems} dotClassName="bg-green-500" />
           </div>
         )}
 
-        {/* Recent Pull Requests Section - Desktop only */}
         {pullRequestItems.length > 0 && (
-          <div className="mb-4 hidden lg:block">
+          <div className="mb-4 hidden md:block">
             <ActivityList title="Recent Pull Requests" items={pullRequestItems} dotClassName="bg-purple-500" />
           </div>
         )}
@@ -524,6 +577,8 @@ export default function HomePage({ posts, commits, pullRequests, paralinumStats 
               <GitHubContributionGraph year={selectedYear} />
             </a>
           </section>
+
+          <AnalyticsVisitors />
           </div>
 
           {/* Tabs Section */}
@@ -583,8 +638,10 @@ export default function HomePage({ posts, commits, pullRequests, paralinumStats 
             </div>
           </div>
 
-          {/* Recent Commits and Pull Requests - Mobile only (at bottom) */}
-          <div className="lg:hidden mt-8 space-y-6">
+          <div className="md:hidden mt-8 space-y-6">
+            {workflowItems.length > 0 && (
+              <ActivityList title="Actions" items={workflowItems} dotClassName="bg-amber-500" />
+            )}
             {commitItems.length > 0 && (
               <ActivityList title="Recent Commits" items={commitItems} dotClassName="bg-green-500" />
             )}
