@@ -2,8 +2,8 @@ name: Update GitHub Data
 
 on:
   schedule:
-    # Run daily at 00:00 UTC
-    - cron: '0 0 * * *'
+    # Refresh the sidebar snapshot every 5 minutes. GitHub may start the run a few minutes late.
+    - cron: '*/5 * * * *'
   push:
     branches: ["main"]
     paths:
