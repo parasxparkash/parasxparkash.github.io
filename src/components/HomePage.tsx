@@ -160,7 +160,7 @@ export default function HomePage({ posts, commits, pullRequests, workflowRuns, p
     status: pr.private ? 'private' : undefined,
     date: pr.date,
   }))
-  const workflowItems: ActivityItem[] = workflowRuns.slice(0, 3).map((run) => ({
+  const workflowItems: ActivityItem[] = workflowRuns.slice(0, 1).map((run) => ({
     id: String(run.id),
     href: run.url,
     title: run.name,

@@ -298,7 +298,7 @@ async function fetchRecentWorkflowRuns(repos) {
   return runsByRepo
     .flat()
     .sort((a, b) => new Date(b.date) - new Date(a.date))
-    .slice(0, 3);
+    .slice(0, 1);
 }
 
 async function fetchRecentPullRequests(owner, repo) {
