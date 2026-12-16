@@ -1,37 +1,20 @@
 [
   {
-    "sha": "7714cf4",
-    "message": "Update portfolio data",
-    "date": "2026-12-15T19:18:53Z",
-    "url": "https://github.com/parasxparkash/parasxparkash.github.io/commit/7714cf4405e67891888d3d628d6a49accdd96f23",
-    "author": "github-actions[bot]"
+    "sha": "c0d54e2",
+    "message": "Show recent Actions in the left column and add the Analytics visitor snapshot.",
+    "date": "2026-12-16T19:36:49Z",
+    "url": "https://github.com/parasxparkash/parasxparkash.github.io/commit/c0d54e247ded76b79f71715f36c5b0819321785d",
+    "author": "parasxparkash",
+    "repo": "parasxparkash.github.io",
+    "private": false
   },
   {
-    "sha": "0b0edef",
-    "message": "Update portfolio data",
-    "date": "2026-12-14T13:40:34Z",
-    "url": "https://github.com/parasxparkash/parasxparkash.github.io/commit/0b0edeffb99284bc7ba574f85784e61f0692f303",
-    "author": "github-actions[bot]"
-  },
-  {
-    "sha": "a56c3a5",
-    "message": "Update portfolio data",
-    "date": "2026-12-13T13:00:20Z",
-    "url": "https://github.com/parasxparkash/parasxparkash.github.io/commit/a56c3a551b73f15e0c69d3c64368bb8b67577434",
-    "author": "github-actions[bot]"
-  },
-  {
-    "sha": "bf0b6f9",
-    "message": "Update portfolio data",
-    "date": "2026-12-12T18:24:01Z",
-    "url": "https://github.com/parasxparkash/parasxparkash.github.io/commit/bf0b6f9fa39fd9fca5feb215ce02162e99354798",
-    "author": "github-actions[bot]"
-  },
-  {
-    "sha": "873b90c",
-    "message": "Show About Me, the footer, and five Quant Projects in the minimal layout.",
-    "date": "2026-12-12T18:13:29Z",
-    "url": "https://github.com/parasxparkash/parasxparkash.github.io/commit/873b90c653160dd191e294f354ca2807be19c570",
-    "author": "parasxparkash"
+    "sha": "7c30429",
+    "message": "Update the words shown on the site",
+    "date": "2026-12-16T00:20:11Z",
+    "url": "https://github.com/parasxparkash/paralinum/commit/7c304293458221a091429bd5595c6fcc51336abc",
+    "author": "github-actions[bot]",
+    "repo": "paralinum",
+    "private": false
   }
 ]
