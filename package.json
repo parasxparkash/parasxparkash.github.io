@@ -10,18 +10,18 @@
     "analytics": "node scripts/fetch-analytics.js"
   },
   "dependencies": {
-    "@fontsource/inter": "^5.2.8",
+    "@fontsource/inter": "^5.3.2",
     "@types/node": "20",
     "@types/react": "18",
     "@types/react-dom": "18",
-    "autoprefixer": "10.4.19",
+    "autoprefixer": "10.7.1",
     "eslint": "8",
-    "eslint-config-next": "14.2.5",
+    "eslint-config-next": "14.2.35",
     "gray-matter": "^4.0.3",
-    "highlight.js": "^11.12.0",
+    "highlight.js": "^11.13.0",
     "katex": "^0.19.1",
     "next": "14.2.35",
-    "postcss": "8.5.10",
+    "postcss": "8.5.35",
     "react": "^18",
     "react-dom": "^18",
     "rehype-highlight": "^7.0.0",
@@ -31,11 +31,11 @@
     "remark-math": "^6.0.0",
     "remark-parse": "^11.0.0",
     "remark-rehype": "^11.1.2",
-    "tailwindcss": "3.4.4",
+    "tailwindcss": "3.4.19",
     "typescript": "5",
     "unified": "^11.0.4"
   },
   "devDependencies": {
-    "dotenv": "^17.3.1"
+    "dotenv": "^17.4.2"
   }
 }
