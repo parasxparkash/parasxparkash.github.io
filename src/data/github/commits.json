@@ -1,20 +1,20 @@
 [
   {
+    "sha": "1fb0557",
+    "message": "Add English as a language to study, with intermediate and advanced IELTS and GMAT words.",
+    "date": "2026-12-18T15:09:42Z",
+    "url": "https://github.com/parasxparkash/paralinum/commit/1fb0557be4f477f4c0025f3a7009ad48b8b99b35",
+    "author": "parasxparkash",
+    "repo": "paralinum",
+    "private": false
+  },
+  {
     "sha": "2d6e594",
     "message": "Update same-major dependencies and refresh the lockfile.",
     "date": "2026-12-18T14:01:53Z",
     "url": "https://github.com/parasxparkash/parasxparkash.github.io/commit/2d6e594a9fe0300ecc89775e306a32b38a6c3ad0",
     "author": "parasxparkash",
     "repo": "parasxparkash.github.io",
-    "private": false
-  },
-  {
-    "sha": "7c30429",
-    "message": "Update the words shown on the site",
-    "date": "2026-12-16T00:20:11Z",
-    "url": "https://github.com/parasxparkash/paralinum/commit/7c304293458221a091429bd5595c6fcc51336abc",
-    "author": "github-actions[bot]",
-    "repo": "paralinum",
     "private": false
   }
 ]
