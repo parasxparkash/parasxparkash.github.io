@@ -1,18 +1,18 @@
 [
   {
-    "sha": "4065955",
-    "message": "Refresh the GitHub sidebar snapshot every 5 minutes.",
-    "date": "2026-12-16T19:55:35Z",
-    "url": "https://github.com/parasxparkash/parasxparkash.github.io/commit/4065955be6d55d080e08ba0fa2dfff0d99322ec2",
-    "author": "parasxparkash",
-    "repo": "parasxparkash.github.io",
-    "private": false
-  },
-  {
     "sha": "7c30429",
     "message": "Update the words shown on the site",
     "date": "2026-12-16T00:20:11Z",
     "url": "https://github.com/parasxparkash/paralinum/commit/7c304293458221a091429bd5595c6fcc51336abc",
+    "author": "github-actions[bot]",
+    "repo": "paralinum",
+    "private": false
+  },
+  {
+    "sha": "e9c3cde",
+    "message": "Update the words shown on the site",
+    "date": "2026-12-14T07:00:23Z",
+    "url": "https://github.com/parasxparkash/paralinum/commit/e9c3cde259afd9aab1ded4b8a7fcfa9cc0ee7239",
     "author": "github-actions[bot]",
     "repo": "paralinum",
     "private": false
