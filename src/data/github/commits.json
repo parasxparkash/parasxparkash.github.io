@@ -1,19 +1,19 @@
 [
   {
-    "sha": "f88902a",
+    "sha": "22a77bc",
     "message": "Update the words shown on the site",
-    "date": "2026-12-19T10:00:08Z",
-    "url": "https://github.com/parasxparkash/paralinum/commit/f88902a579849cb53a73e13bb860e32d6e900e19",
+    "date": "2027-01-02T11:26:16Z",
+    "url": "https://github.com/parasxparkash/paralinum/commit/22a77bc4bb4de0c1bcd44fb1e4c7b79df92c932e",
     "author": "github-actions[bot]",
     "repo": "paralinum",
     "private": false
   },
   {
-    "sha": "1fb0557",
-    "message": "Add English as a language to study, with intermediate and advanced IELTS and GMAT words.",
-    "date": "2026-12-18T15:09:42Z",
-    "url": "https://github.com/parasxparkash/paralinum/commit/1fb0557be4f477f4c0025f3a7009ad48b8b99b35",
-    "author": "parasxparkash",
+    "sha": "f88902a",
+    "message": "Update the words shown on the site",
+    "date": "2026-12-19T10:00:08Z",
+    "url": "https://github.com/parasxparkash/paralinum/commit/f88902a579849cb53a73e13bb860e32d6e900e19",
+    "author": "github-actions[bot]",
     "repo": "paralinum",
     "private": false
   }
